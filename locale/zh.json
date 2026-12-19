@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Air dive 桌面控制",
+    "description": "为 computer use 增加整屏观察、确定的鼠标键盘控制，以及带共享停止开关的本地语音指令收件箱。",
+    "detail": "docs/DETAIL.md"
+  }
+}

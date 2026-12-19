@@ -1,0 +1,4 @@
+# air-dive bundle patch: inserts the Host plugin row into a DSH profile.
+- insert:
+    - id: air-dive
+      name: 'dsh-airdive'

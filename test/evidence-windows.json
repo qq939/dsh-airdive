@@ -1,0 +1,102 @@
+{
+  "when": "2026-12-19T17:05:19.244Z",
+  "platform": "win32",
+  "steps": [
+    {
+      "name": "status",
+      "ok": true,
+      "detail": "win32"
+    },
+    {
+      "name": "focus fixture window",
+      "ok": true,
+      "detail": "{\"ok\":true,\"kind\":\"focus\",\"hwnd\":38734488,\"title\":\"air-dive E2E Fixture\",\"foreground\":true,\"interrupted\":false}"
+    },
+    {
+      "name": "observe",
+      "ok": true,
+      "detail": "C:\\Users\\qq939\\.airdive\\screenshots\\shot-20261220-010508-459.png 1600x670 scale=2.15"
+    },
+    {
+      "name": "window list contains fixture",
+      "ok": true,
+      "detail": "{\"pid\":30468,\"hwnd\":38734488,\"w\":1080,\"title\":\"air-dive E2E Fixture\",\"y\":390,\"x\":900,\"minimized\":false,\"h\":630}"
+    },
+    {
+      "name": "convert window center to screenshot pixels",
+      "ok": true,
+      "detail": "670,337 (abs 1440,725)"
+    },
+    {
+      "name": "click",
+      "ok": true,
+      "detail": "{\"ok\":true,\"kind\":\"click\",\"y\":725,\"button\":\"left\",\"count\":1,\"x\":1441,\"interrupted\":false}"
+    },
+    {
+      "name": "cleared fixture text box",
+      "ok": true,
+      "detail": "\"\""
+    },
+    {
+      "name": "type",
+      "ok": true,
+      "detail": "{\"ok\":true,\"kind\":\"type\",\"typed\":19,\"interrupted\":false}"
+    },
+    {
+      "name": "typed text verified in fixture",
+      "ok": true,
+      "detail": "\"air-dive E2E 你好 123\""
+    },
+    {
+      "name": "again repeats last input command",
+      "ok": true,
+      "detail": "{\"ok\":true,\"kind\":\"type\",\"typed\":19,\"interrupted\":false}"
+    },
+    {
+      "name": "again duplicated text",
+      "ok": true,
+      "detail": "\"air-dive E2E 你好 123air-dive E2E 你好 123\""
+    },
+    {
+      "name": "key ctrl+home then ctrl+shift+end",
+      "ok": true,
+      "detail": "{\"ok\":true,\"kind\":\"key\",\"keys\":[\"ctrl\",\"shift\",\"end\"],\"interrupted\":false}"
+    },
+    {
+      "name": "select-all shortcut then type replaced text",
+      "ok": true,
+      "detail": "\"replaced by air-dive\""
+    },
+    {
+      "name": "stop sets shared pause flag",
+      "ok": true,
+      "detail": "{\"ok\":true,\"kind\":\"stop\",\"epoch\":3,\"paused\":true}"
+    },
+    {
+      "name": "input is refused while stopped",
+      "ok": true,
+      "detail": "air-dive is paused (stop flag set). Call resume first if the user wants to continue."
+    },
+    {
+      "name": "stopped input did not change fixture",
+      "ok": true,
+      "detail": "\"replaced by air-dive\""
+    },
+    {
+      "name": "resume",
+      "ok": true,
+      "detail": "{\"ok\":true,\"kind\":\"resume\",\"epoch\":3,\"paused\":false}"
+    },
+    {
+      "name": "typing works after resume",
+      "ok": true,
+      "detail": "\"replaced by air-diveresumed\""
+    },
+    {
+      "name": "final screenshot",
+      "ok": true,
+      "detail": "C:\\Users\\qq939\\.airdive\\screenshots\\shot-20261220-010519-078.png"
+    }
+  ],
+  "ok": true
+}

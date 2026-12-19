@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Air dive desktop control",
+    "description": "Adds whole-screen observation, deterministic mouse/keyboard control and a local voice-text inbox with a shared stop flag to computer use.",
+    "detail": "docs/DETAIL.md"
+  }
+}

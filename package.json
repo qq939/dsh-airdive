@@ -1,0 +1,54 @@
+{
+  "name": "dsh-airdive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Air-dive: interruptible, voice-aware desktop-control tools (screenshot, mouse, keyboard, local dashboard) for DSH and WorkBuddy via MCP.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "air-dive": "./bin/air-dive.mjs"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "src",
+    "bin",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "skill",
+    "install",
+    "test",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:e2e:windows": "node test/e2e-windows.mjs"
+  },
+  "engines": {
+    "node": ">=18",
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "computer-use",
+    "air-dive",
+    "voice",
+    "mcp",
+    "workbuddy"
+  ]
+}

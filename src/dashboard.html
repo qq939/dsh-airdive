@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>air dive — local computer-use dashboard</title>
+<style>
+  :root { color-scheme: dark; --bg:#0c1118; --panel:#141b26; --line:#263244; --text:#e6edf7; --muted:#8a9bb3; --accent:#4da3ff; --danger:#ff4d4f; --ok:#2ecc71; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:19px; margin:0; letter-spacing:.3px; }
+  #badge { padding:2px 10px; border-radius:999px; background:#1d3a2a; color:var(--ok); font-weight:600; font-size:12px; }
+  #badge.paused { background:#4a1b1b; color:#ff9d9d; }
+  #meta { margin-left:auto; color:var(--muted); font-size:12px; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 380px; gap:14px; padding:14px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .screen { background:#000; border:1px solid var(--line); border-radius:8px; overflow:hidden; min-height:200px; display:flex; }
+  .screen img { width:100%; height:auto; display:block; }
+  aside { display:flex; flex-direction:column; gap:10px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  button { background:#223249; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 12px; font-size:14px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  #ptt { width:100%; padding:12px; font-weight:600; }
+  #ptt.listening { background:#7a1f1f; border-color:var(--danger); }
+  #stop { width:100%; font-weight:800; font-size:18px; padding:14px; background:var(--danger); border-color:#ff7b7b; }
+  #resume { width:100%; }
+  .row { display:flex; gap:8px; align-items:center; }
+  input[type=text], select { flex:1; background:#0e1620; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; }
+  #reply { white-space:pre-wrap; word-break:break-word; font:12px/1.4 Consolas, monospace; color:#a7d3ff; max-height:160px; overflow:auto; }
+  #transcript { min-height:20px; color:#cfe5ff; font-size:12px; }
+  #log { list-style:none; padding:0; margin:0; max-height:220px; overflow:auto; font:12px Consolas, monospace; color:var(--muted); }
+  #log li { border-top:1px solid #1d2837; padding:4px 0; }
+  .hint { color:var(--muted); font-size:12px; }
+  #paused { display:none; background:var(--danger); color:#fff; text-align:center; padding:8px; font-weight:700; }
+  #paused.show { display:block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>air dive</h1><span id="badge">…</span>
+  <span id="meta"></span>
+</header>
+<div id="paused">PAUSED — desktop input is blocked. Press Resume or say "resume".</div>
+<main>
+  <section class="screen"><img id="screen" alt="live desktop screenshot"></section>
+  <aside>
+    <div class="card">
+      <div class="row"><button id="ptt">Hold to talk</button>
+        <select id="lang"><option value="zh-CN">中文</option><option value="en-US">English</option></select></div>
+      <div id="transcript" class="hint">Speech uses your browser's SpeechRecognition (Chrome/Edge). Text always works.</div>
+    </div>
+    <form id="form" class="row">
+      <input id="cmd" type="text" autocomplete="off" placeholder="click 640 360 · scroll down · type hello">
+      <button type="submit">Send</button>
+    </form>
+    <div class="card" style="padding:8px">
+      <button id="resume">Resume input</button>
+      <div style="height:8px"></div>
+      <button id="stop">STOP</button>
+    </div>
+    <pre id="reply" class="card"></pre>
+    <div class="card"><div class="hint">Recent actions</div><ul id="log"></ul></div>
+    <div class="hint">Local only: this page is served from 127.0.0.1 by the air-dive daemon. Unknown text/voice goes to the agent inbox (airdive_voice / air-dive inbox).</div>
+  </aside>
+</main>
+<script>
+(function () {
+  var badge = document.getElementById('badge');
+  var meta = document.getElementById('meta');
+  var reply = document.getElementById('reply');
+  var logEl = document.getElementById('log');
+  var img = document.getElementById('screen');
+  var cmd = document.getElementById('cmd');
+  var form = document.getElementById('form');
+  var ptt = document.getElementById('ptt');
+  var lang = document.getElementById('lang');
+  var transcript = document.getElementById('transcript');
+  var pausedEl = document.getElementById('paused');
+
+  function refreshStatus() {
+    fetch('/api/status').then(function (r) { return r.json() }).then(function (s) {
+      badge.textContent = s.paused ? 'PAUSED' : 'READY';
+      badge.className = s.paused ? 'paused' : '';
+      pausedEl.className = s.paused ? 'show' : '';
+      meta.textContent = s.backend + ' · epoch ' + s.epoch + ' · inbox ' + s.pendingVoice + ' · ' + (s.lastAction ? s.lastAction.summary : 'no actions yet');
+      var rows = s.log || [];
+      logEl.innerHTML = '';
+      for (var i = rows.length - 1; i >= 0; i--) {
+        var e = rows[i]; var li = document.createElement('li');
+        li.textContent = new Date(e.ts).toLocaleTimeString() + '  ' + (e.ok === false ? 'ERR ' : '') + e.kind + '  ' + (e.text || '') + (e.error ? '  ' + e.error : '');
+        logEl.appendChild(li);
+      }
+    }).catch(function () {});
+  }
+  function refreshShot() {
+    if (document.hidden) return;
+    var i = new Image();
+    i.onload = function () { img.src = i.src; };
+    i.src = '/api/screenshot?t=' + Date.now();
+  }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json() });
+  }
+  function showReply(r) {
+    reply.textContent = JSON.stringify(r, null, 2).slice(0, 4000);
+    refreshStatus();
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = cmd.value.trim();
+    if (!text) return;
+    cmd.value = '';
+    post('/api/command', { text: text, source: 'text' }).then(showReply);
+  });
+  document.getElementById('stop').addEventListener('click', function () {
+    post('/api/stop', {}).then(showReply);
+  });
+  document.getElementById('resume').addEventListener('click', function () {
+    post('/api/resume', {}).then(showReply);
+  });
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null;
+  if (!SR) {
+    ptt.disabled = true; ptt.textContent = 'Voice needs Chrome or Edge';
+  } else {
+    ptt.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (rec) return;
+      transcript.textContent = 'listening…';
+      rec = new SR();
+      rec.lang = lang.value;
+      rec.interimResults = true;
+      rec.continuous = false;
+      var finalText = '';
+      rec.onresult = function (ev) {
+        var t = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        transcript.textContent = t;
+        for (var j = 0; j < ev.results.length; j++) if (ev.results[j].isFinal) finalText += ev.results[j][0].transcript;
+      };
+      rec.onerror = function (ev) { transcript.textContent = 'speech error: ' + ev.error; };
+      rec.onend = function () {
+        ptt.className = '';
+        ptt.textContent = 'Hold to talk';
+        var said = (finalText || transcript.textContent || '').trim();
+        rec = null;
+        if (said && said.indexOf('speech error:') !== 0 && said !== 'listening…') {
+          post('/api/command', { text: said, source: 'voice' }).then(function (r) {
+            transcript.textContent = said; showReply(r);
+          });
+        } else { transcript.textContent = 'Nothing recognised. Text always works.'; }
+      };
+      rec.start();
+      ptt.className = 'listening'; ptt.textContent = 'Listening… release to send';
+    });
+    var stopRec = function () { if (rec) { try { rec.stop(); } catch (e) {} } };
+    ptt.addEventListener('pointerup', stopRec);
+    ptt.addEventListener('pointerleave', stopRec);
+    ptt.addEventListener('pointercancel', stopRec);
+  }
+
+  refreshStatus(); refreshShot();
+  setInterval(refreshStatus, 2000);
+  setInterval(refreshShot, 1200);
+})();
+</script>
+</body>
+</html>
