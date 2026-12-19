@@ -18,7 +18,7 @@ if (Test-Path (Join-Path $candidate 'bin\air-dive.mjs')) {
 $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
 if (-not $nodeCmd) { throw '[air-dive] Node.js 18+ is required (node not found in PATH).' }
 $node = $nodeCmd.Source
-$nodeMajor = [int](& $node -e 'console.log(process.versions.node.split(".")[0])')
+$nodeMajor = [int]((& $node --version).TrimStart('v').Split('.')[0])
 if ($nodeMajor -lt 18) { throw "[air-dive] Node.js 18+ required, have $(& $node -v)" }
 
 # CLI wrapper

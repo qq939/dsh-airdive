@@ -163,3 +163,10 @@ test/…                   tests + Windows E2E fixture + evidence
 ## License
 
 MIT — see [LICENSE](LICENSE). Research sources are linked, not copied (Freefall: MIT, AnyDive: desktop MIT).
+
+## Distribution status (2026-12-20)
+
+- **Windows DSH host**: live plugin active (tools called successfully); see docs/WORKBUDDY.md.
+- **MacBook 192.168.0.123**: installed WorkBuddy skill + MCP (env AIR_DIVE_BACKEND=mbl); MCP handshake + mbl observe 1280x720 verified. WorkBuddy restart pending.
+- **ai4090 192.168.0.205**: installed WorkBuddy skill + MCP + CLI shim; doctor ok from SSH (session 0/non-interactive — input must come from WorkBuddy's session). WorkBuddy restart pending.
+- **Mac mini 192.168.0.208**: not installed (frozen backup).
